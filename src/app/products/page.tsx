@@ -3,8 +3,14 @@ import ProductGrid from "@/components/ProductGrid";
 import ProductFilters from "@/components/ProductFilters";
 import Pagination from "@/components/Pagination";
 import { EmptyState } from "@/components/States";
+import { Metadata } from "next";
 
 type SP = Promise<{ q?: string; category?: string; sortBy?: string; order?: string; page?: string }>;
+
+export const metadata: Metadata = {
+  title: "Products",
+  alternates: { canonical: "/products" },
+};
 
 export default async function ProductsPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;

@@ -5,17 +5,19 @@ import AddToCartButton from "./AddToCartButton";
 
 type Variant = { id: string; size: string; color: string; stock: number; price: number };
 
+const SIZES = ["S", "M", "L"] as const;
+const COLORS = ["Black", "White", "Blue"] as const;
+
 function buildVariants(p: Product): Variant[] {
-  const sizes = ["S", "M", "L"];
-  const colors = ["Black", "White", "Blue"];
   const out: Variant[] = [];
-  sizes.forEach((size, si) =>
-    colors.forEach((color, ci) => {
-      const idx = si * colors.length + ci;
+  SIZES.forEach((size, si) =>
+    COLORS.forEach((color, ci) => {
+      const idx = si * COLORS.length + ci;
       out.push({
         id: `${p.id}-${size}-${color}`,
-        size, color,
-        stock: Math.max(0, p.stock - idx * 3), // some go out of stock
+        size,
+        color,
+        stock: Math.max(0, p.stock - idx * 3),
         price: +(p.price + si * 2).toFixed(2),
       });
     })
@@ -23,35 +25,62 @@ function buildVariants(p: Product): Variant[] {
   return out;
 }
 
+const optionClass = (active: boolean) =>
+  `border rounded px-3 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+    active ? "bg-black text-white" : "bg-white text-black"
+  }`;
+
 export default function VariantPicker({ product }: { product: Product }) {
   const variants = useMemo(() => buildVariants(product), [product]);
-  const [size, setSize] = useState("M");
-  const [color, setColor] = useState("Black");
+  const [size, setSize] = useState<string>("M");
+  const [color, setColor] = useState<string>("Black");
   const selected = variants.find((v) => v.size === size && v.color === color)!;
+  const outOfStock = selected.stock === 0;
 
   return (
     <div className="space-y-4">
-      <div>
-        <p className="text-sm font-medium">Size</p>
-        <div className="flex gap-2">
-          {["S", "M", "L"].map((s) => (
-            <button key={s} onClick={() => setSize(s)}
-              className={`border rounded px-3 py-1 ${s === size ? "bg-black text-white" : ""}`}>{s}</button>
+      <fieldset>
+        <legend className="text-sm font-medium">Size</legend>
+        <div className="mt-1 flex gap-2">
+          {SIZES.map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={s === size}
+              onClick={() => setSize(s)}
+              className={optionClass(s === size)}
+            >
+              {s}
+            </button>
           ))}
         </div>
-      </div>
-      <div>
-        <p className="text-sm font-medium">Color</p>
-        <div className="flex gap-2">
-          {["Black", "White", "Blue"].map((c) => (
-            <button key={c} onClick={() => setColor(c)}
-              className={`border rounded px-3 py-1 ${c === color ? "bg-black text-white" : ""}`}>{c}</button>
+      </fieldset>
+
+      <fieldset>
+        <legend className="text-sm font-medium">Color</legend>
+        <div className="mt-1 flex gap-2">
+          {COLORS.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={c === color}
+              onClick={() => setColor(c)}
+              className={optionClass(c === color)}
+            >
+              {c}
+            </button>
           ))}
         </div>
+      </fieldset>
+
+      <div aria-live="polite" aria-atomic="true">
+        <p className="text-xl font-semibold">${selected.price}</p>
+        <p className={`text-sm ${outOfStock ? "text-red-700" : "text-gray-700"}`}>
+          {outOfStock ? "Out of stock" : `${selected.stock} in stock`}
+        </p>
       </div>
-      <p className="text-xl font-semibold">${selected.price}</p>
-      <p className="text-sm">{selected.stock > 0 ? `${selected.stock} in stock` : "Out of stock"}</p>
-      <AddToCartButton product={product} price={selected.price} disabled={selected.stock === 0} />
+
+      <AddToCartButton product={product} price={selected.price} disabled={outOfStock} />
     </div>
   );
 }

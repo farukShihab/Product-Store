@@ -4,8 +4,8 @@ import Providers from "./providers";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Product Store",
-  description: "Browse products and manage your cart",
+  metadataBase: new URL("http://localhost:3000"),
+  title: { default: "My Store", template: "%s | My Store" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
